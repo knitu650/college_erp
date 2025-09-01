@@ -1,0 +1,108 @@
+{
+    "name": "college/erp-system",
+    "description": "Comprehensive College ERP Management System",
+    "type": "project",
+    "keywords": ["college", "erp", "education", "management", "student", "faculty"],
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "College ERP Team",
+            "email": "admin@collegeerp.com"
+        }
+    ],
+    "require": {
+        "php": "^8.0",
+        "ext-pdo": "*",
+        "ext-json": "*",
+        "ext-mbstring": "*",
+        "ext-openssl": "*",
+        "ext-gd": "*",
+        "ext-curl": "*",
+        "ext-zip": "*",
+        "phpmailer/phpmailer": "^6.8",
+        "dompdf/dompdf": "^2.0",
+        "phpoffice/phpspreadsheet": "^1.29",
+        "intervention/image": "^2.7",
+        "league/csv": "^9.8",
+        "monolog/monolog": "^3.4",
+        "firebase/jwt": "^6.8",
+        "twilio/sdk": "^7.9",
+        "razorpay/razorpay": "^2.9",
+        "stripe/stripe-php": "^10.17",
+        "guzzlehttp/guzzle": "^7.8",
+        "predis/predis": "^2.2",
+        "symfony/cache": "^6.3",
+        "symfony/console": "^6.3",
+        "vlucas/phpdotenv": "^5.5",
+        "ramsey/uuid": "^4.7",
+        "nesbot/carbon": "^2.71",
+        "league/flysystem": "^3.20",
+        "league/flysystem-aws-s3-v3": "^3.20",
+        "spatie/image-optimizer": "^1.7",
+        "endroid/qr-code": "^4.8",
+        "tecnickcom/tcpdf": "^6.6",
+        "mpdf/mpdf": "^8.2"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^10.4",
+        "mockery/mockery": "^1.6",
+        "fakerphp/faker": "^1.23",
+        "phpstan/phpstan": "^1.10",
+        "squizlabs/php_codesniffer": "^3.7",
+        "friendsofphp/php-cs-fixer": "^3.35"
+    },
+    "autoload": {
+        "psr-4": {
+            "Core\\": "core/",
+            "App\\": "app/",
+            "Database\\": "database/"
+        },
+        "files": [
+            "core/helpers/functions.php",
+            "core/helpers/date_helper.php",
+            "core/helpers/string_helper.php",
+            "core/helpers/security_helper.php",
+            "core/helpers/file_helper.php",
+            "core/helpers/url_helper.php"
+        ]
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "post-install-cmd": [
+            "@php scripts/deployment/environment_setup.php"
+        ],
+        "post-update-cmd": [
+            "@php scripts/maintenance/clear_cache.php"
+        ],
+        "test": "phpunit",
+        "test-coverage": "phpunit --coverage-html coverage",
+        "analyse": "phpstan analyse",
+        "cs-check": "phpcs",
+        "cs-fix": "php-cs-fixer fix",
+        "serve": "php -S localhost:8000 -t public",
+        "migrate": "@php scripts/deployment/database_migrate.php",
+        "seed": "@php scripts/deployment/database_seed.php",
+        "backup": "@php scripts/maintenance/backup_database.php",
+        "clear-cache": "@php scripts/maintenance/clear_cache.php",
+        "optimize": "@php scripts/maintenance/optimize_database.php"
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "preferred-install": "dist",
+        "sort-packages": true,
+        "allow-plugins": {
+            "composer/package-versions-deprecated": true
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true,
+    "extra": {
+        "branch-alias": {
+            "dev-main": "1.0-dev"
+        }
+    }
+}
