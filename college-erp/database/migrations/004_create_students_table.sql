@@ -1,0 +1,88 @@
+-- Migration: Create students table
+-- Created: 2024-12-01
+
+CREATE TABLE IF NOT EXISTS `students` (
+  `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+  `user_id` bigint(20) UNSIGNED NOT NULL,
+  `student_id` varchar(20) NOT NULL UNIQUE,
+  `admission_number` varchar(50) DEFAULT NULL,
+  `roll_number` varchar(20) DEFAULT NULL,
+  `course_id` bigint(20) UNSIGNED DEFAULT NULL,
+  `batch_year` year(4) NOT NULL,
+  `semester` tinyint(2) DEFAULT NULL,
+  `section` varchar(10) DEFAULT NULL,
+  `admission_date` date NOT NULL,
+  `status` enum('active','inactive','graduated','transferred','dropped','suspended') NOT NULL DEFAULT 'active',
+  `date_of_birth` date NOT NULL,
+  `gender` enum('male','female','other') NOT NULL,
+  `blood_group` enum('A+','A-','B+','B-','AB+','AB-','O+','O-') DEFAULT NULL,
+  `religion` varchar(50) DEFAULT NULL,
+  `category` enum('general','obc','sc','st','ews') DEFAULT 'general',
+  `nationality` varchar(50) DEFAULT 'Indian',
+  `mother_tongue` varchar(50) DEFAULT NULL,
+  `aadhaar_number` varchar(12) DEFAULT NULL,
+  `pan_number` varchar(10) DEFAULT NULL,
+  `address` text DEFAULT NULL,
+  `city` varchar(100) DEFAULT NULL,
+  `state` varchar(100) DEFAULT NULL,
+  `pincode` varchar(10) DEFAULT NULL,
+  `country` varchar(100) DEFAULT 'India',
+  `emergency_contact_name` varchar(100) DEFAULT NULL,
+  `emergency_contact_phone` varchar(15) DEFAULT NULL,
+  `emergency_contact_relation` varchar(50) DEFAULT NULL,
+  `medical_conditions` text DEFAULT NULL,
+  `allergies` text DEFAULT NULL,
+  `photo` varchar(255) DEFAULT NULL,
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `deleted_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `unique_student_id` (`student_id`),
+  KEY `fk_students_user` (`user_id`),
+  KEY `fk_students_course` (`course_id`),
+  KEY `idx_students_status` (`status`),
+  KEY `idx_students_batch_year` (`batch_year`),
+  KEY `idx_students_semester` (`semester`),
+  CONSTRAINT `fk_students_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Student Parents junction table
+CREATE TABLE IF NOT EXISTS `student_parents` (
+  `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+  `student_id` bigint(20) UNSIGNED NOT NULL,
+  `parent_id` bigint(20) UNSIGNED NOT NULL,
+  `relation_type` enum('father','mother','guardian') NOT NULL,
+  `is_primary` boolean DEFAULT FALSE,
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `unique_student_parent_relation` (`student_id`, `parent_id`, `relation_type`),
+  KEY `fk_student_parents_student` (`student_id`),
+  KEY `fk_student_parents_parent` (`parent_id`),
+  CONSTRAINT `fk_student_parents_student` FOREIGN KEY (`student_id`) REFERENCES `students` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Student Documents table
+CREATE TABLE IF NOT EXISTS `student_documents` (
+  `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+  `student_id` bigint(20) UNSIGNED NOT NULL,
+  `document_type` varchar(100) NOT NULL,
+  `document_name` varchar(255) NOT NULL,
+  `file_path` varchar(500) NOT NULL,
+  `file_size` int(11) DEFAULT NULL,
+  `mime_type` varchar(100) DEFAULT NULL,
+  `uploaded_by` bigint(20) UNSIGNED DEFAULT NULL,
+  `verified` boolean DEFAULT FALSE,
+  `verified_by` bigint(20) UNSIGNED DEFAULT NULL,
+  `verified_at` timestamp NULL DEFAULT NULL,
+  `remarks` text DEFAULT NULL,
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `fk_student_documents_student` (`student_id`),
+  KEY `fk_student_documents_uploaded_by` (`uploaded_by`),
+  KEY `fk_student_documents_verified_by` (`verified_by`),
+  KEY `idx_student_documents_type` (`document_type`),
+  CONSTRAINT `fk_student_documents_student` FOREIGN KEY (`student_id`) REFERENCES `students` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_student_documents_uploaded_by` FOREIGN KEY (`uploaded_by`) REFERENCES `users` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `fk_student_documents_verified_by` FOREIGN KEY (`verified_by`) REFERENCES `users` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
